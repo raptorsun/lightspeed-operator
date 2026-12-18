@@ -4,7 +4,7 @@ OLM owns `system:serviceaccount:openshift-lightspeed:lightspeed-hub-controller-m
 
 ## Source and update procedure
 
-Current RBAC source: `a4fc79640489cca28ac73d0bd187bc5381929c15`, the merge commit for [hub #221](https://github.com/openshift/lightspeed-hub/pull/221). The CRDs are unchanged from OLS-4430. Refresh `make sync-hub-crds`, then `make sync-hub-rbac HUB_COMMIT=<resolved-full-sha>`; review before bundling. The RBAC target checks that both CRDs match the fetched revision and that every grant is supported by its upstream manager or leader-election role. It emits only explicitly selected rules, not arbitrary new upstream privileges. Regenerate the unified bundle and run `make test-hub-sync`. Bundle builds are offline with respect to the hub repository.
+Current RBAC source: `d131b8648a8c9dc64bf240dfb6195e0679773435`, the merge commit for [hub #222](https://github.com/openshift/lightspeed-hub/pull/222). The CRDs are unchanged from OLS-4430. Refresh `make sync-hub-crds`, then `make sync-hub-rbac HUB_COMMIT=<resolved-full-sha>`; review before bundling. The RBAC target checks that both CRDs match the fetched revision and that every grant is supported by its upstream manager or leader-election role. It emits only explicitly selected rules, not arbitrary new upstream privileges. Regenerate the unified bundle and run `make test-hub-sync`. Bundle builds are offline with respect to the hub repository.
 
 | Operations | Scope and rationale |
 |---|---|
