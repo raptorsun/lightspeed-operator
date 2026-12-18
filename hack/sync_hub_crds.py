@@ -1,6 +1,7 @@
 """Stage the two generated hub APIs without changing bundle or CSV ownership."""
 
 import argparse
+from contextlib import contextmanager
 from pathlib import Path
 import re
 import subprocess
@@ -29,7 +30,8 @@ def validate_identity(data, kind, plural):
         raise ValueError(f"not the expected cluster-scoped {kind} CRD")
 
 
-def sync(repo, revision, dest):
+@contextmanager
+def hub_revision(repo, revision):
     if not revision:
         raise ValueError("set HUB_COMMIT to a full lightspeed-hub commit SHA or branch name")
     pinned = bool(re.fullmatch(r"[0-9a-fA-F]{40}", revision))
@@ -48,11 +50,16 @@ def sync(repo, revision, dest):
         if pinned and commit != ref:
             raise ValueError("fetched revision does not match HUB_COMMIT")
         print(f"Resolved {revision} to {commit}", flush=True)
+        yield commit, lambda path: git("show", f"{commit}:{path}")
+
+
+def sync(repo, revision, dest):
+    with hub_revision(repo, revision) as (_, read_blob):
         files = {}
         for kind in KINDS:
             plural = kind.lower() + "s"
             name = f"{GROUP}_{plural}.yaml"
-            data = git("show", f"{commit}:config/crd/bases/{name}")
+            data = read_blob(f"config/crd/bases/{name}")
             try:
                 validate_identity(data, kind, plural)
             except (ValueError, TypeError, AttributeError, KeyError, yaml.YAMLError) as err:

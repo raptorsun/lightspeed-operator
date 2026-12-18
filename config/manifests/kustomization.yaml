@@ -5,6 +5,7 @@ resources:
 - ../default
 - ../agentic
 - ../hub/crd
+- ../hub/rbac
 - ../samples
 - ../scorecard
 
