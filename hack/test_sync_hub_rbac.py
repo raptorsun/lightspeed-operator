@@ -22,7 +22,12 @@ class HubRBACTest(unittest.TestCase):
                 (base / name).write_bytes(b'test schema')
                 source['config/crd/bases/' + name] = b'test schema'
             source['config/rbac/service_account.yaml'] = 'kind: ServiceAccount\nmetadata: {name: controller-manager}'
-            source['config/rbac/role.yaml'] = yaml.safe_dump({'rules': hub.FLEET + hub.LOCAL})
+            manager = {'apiVersion': hub.RBAC + '/v1', 'kind': 'ClusterRole',
+                       'metadata': {'name': 'hub-operator-manager-role'}, 'rules': hub.FLEET + hub.LOCAL}
+            local = {'apiVersion': hub.RBAC + '/v1', 'kind': 'Role',
+                     'metadata': {'name': 'hub-operator-manager-role', 'namespace': 'system'},
+                     'rules': hub.LOCAL_SECRETS}
+            source['config/rbac/role.yaml'] = yaml.safe_dump_all([local, manager])
             source['config/rbac/leader_election_role.yaml'] = yaml.safe_dump({'rules': hub.LEASE})
 
             @contextmanager
@@ -35,7 +40,10 @@ class HubRBACTest(unittest.TestCase):
                 expected = output.read_bytes()
                 hub.sync('repo', 'ref', root)
                 self.assertEqual(output.read_bytes(), expected)
-                source['config/rbac/role.yaml'] = 'rules: []'
+                # A matching rule in the wrong scope must not satisfy the check.
+                local['rules'] = local['rules'] + manager['rules']
+                manager['rules'] = []
+                source['config/rbac/role.yaml'] = yaml.safe_dump_all([manager, local])
                 with self.assertRaisesRegex(ValueError, 'missing from upstream'):
                     hub.sync('repo', 'ref', root)
                 (base / name).write_bytes(b'different schema')
@@ -60,7 +68,7 @@ class HubRBACTest(unittest.TestCase):
                     self.assertFalse({'*', 'bind', 'escalate', 'impersonate'} & set(r['verbs']))
                     self.assertNotIn('*', r['resources'])
                     if kind == 'ClusterRole' and 'secrets' in r['resources']:
-                        self.assertEqual(r['verbs'], ['get'])
+                        self.assertEqual(set(r['verbs']), {'get', 'list', 'watch'})
                         self.assertEqual(r['resourceNames'], ['lightspeed-hub-agent'])
         csv = yaml.safe_load(next(manifests.glob('*.clusterserviceversion.yaml')).read_bytes())
         install = csv['spec']['install']['spec']
