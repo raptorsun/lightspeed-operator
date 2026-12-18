@@ -1,0 +1,144 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  creationTimestamp: null
+  name: lightspeed-hub-fleet
+rules:
+- apiGroups:
+  - hub.openshift.io
+  resources:
+  - hubconfigs
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - hub.openshift.io
+  resourceNames:
+  - cluster
+  resources:
+  - hubconfigs/status
+  verbs:
+  - patch
+- apiGroups:
+  - hub.openshift.io
+  resourceNames:
+  - cluster
+  resources:
+  - hubconfigs
+  - hubconfigs/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - hub.openshift.io
+  resourceNames:
+  - cluster
+  resources:
+  - hubconfigs
+  verbs:
+  - patch
+- apiGroups:
+  - hub.openshift.io
+  resources:
+  - spokeclusters
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - watch
+  - update
+  - patch
+- apiGroups:
+  - hub.openshift.io
+  resources:
+  - spokeclusters/status
+  verbs:
+  - get
+  - update
+  - patch
+- apiGroups:
+  - hub.openshift.io
+  resources:
+  - spokeclusters/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - cluster.open-cluster-management.io
+  resources:
+  - managedclusters
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - multicluster.openshift.io
+  resources:
+  - multiclusterengines
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - authentication.open-cluster-management.io
+  resources:
+  - managedserviceaccounts
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - watch
+- apiGroups:
+  - work.open-cluster-management.io
+  resources:
+  - manifestworks
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - update
+  - watch
+- apiGroups:
+  - ""
+  resourceNames:
+  - lightspeed-hub-agent
+  resources:
+  - secrets
+  verbs:
+  - get
+- apiGroups:
+  - ""
+  resourceNames:
+  - cluster-proxy-addon-user
+  resources:
+  - services
+  verbs:
+  - get
+- apiGroups:
+  - agentic.openshift.io
+  resourceNames:
+  - cluster
+  resources:
+  - agenticolsconfigs
+  verbs:
+  - get
+- apiGroups:
+  - rbac.authorization.k8s.io
+  resources:
+  - clusterroles
+  - clusterrolebindings
+  verbs:
+  - create
+- apiGroups:
+  - rbac.authorization.k8s.io
+  resourceNames:
+  - lightspeed-hub-alerts-adapter-cluster
+  resources:
+  - clusterroles
+  - clusterrolebindings
+  verbs:
+  - get
+  - update
+  - delete

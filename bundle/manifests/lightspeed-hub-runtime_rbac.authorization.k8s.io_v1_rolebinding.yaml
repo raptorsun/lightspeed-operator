@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  creationTimestamp: null
+  name: lightspeed-hub-runtime
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: lightspeed-hub-runtime
+subjects:
+- kind: ServiceAccount
+  name: lightspeed-hub-controller-manager
+  namespace: openshift-lightspeed

@@ -144,9 +144,16 @@ sync-hub-crds: export HUB_COMMIT := $(HUB_COMMIT)
 sync-hub-crds: ## Stage hub CRDs from a full lightspeed-hub commit SHA or branch name.
 	python3 hack/sync_hub_crds.py "$$HUB_REPO" "$$HUB_COMMIT"
 
+.PHONY: sync-hub-rbac
+sync-hub-rbac: export HUB_REPO := $(HUB_REPO)
+sync-hub-rbac: export HUB_COMMIT := $(HUB_COMMIT)
+sync-hub-rbac: ## Verify hub CRD provenance and stage reviewed static hub permissions.
+	python3 -B hack/sync_hub_rbac.py "$$HUB_REPO" "$$HUB_COMMIT"
+
 .PHONY: test-hub-sync
-test-hub-sync: ## Exercise the hub CRD sync offline (requires Python 3 and PyYAML).
+test-hub-sync: ## Exercise hub CRD/RBAC sync and bundle checks offline (requires Python 3 and PyYAML).
 	python3 -B hack/test_sync_hub_crds.py
+	python3 -B hack/test_sync_hub_rbac.py
 
 .PHONY: generate
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
