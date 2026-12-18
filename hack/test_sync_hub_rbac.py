@@ -67,6 +67,9 @@ class HubRBACTest(unittest.TestCase):
                 for r in match['rules']:
                     self.assertFalse({'*', 'bind', 'escalate', 'impersonate'} & set(r['verbs']))
                     self.assertNotIn('*', r['resources'])
+                    if set(r['resources']) & {'roles', 'rolebindings'} and set(r['verbs']) & {'list', 'watch'}:
+                        self.assertEqual(kind, 'Role')
+                        self.assertEqual(r['resourceNames'], [hub.ADAPTER])
                     if kind == 'ClusterRole' and 'secrets' in r['resources']:
                         self.assertEqual(set(r['verbs']), {'get', 'list', 'watch'})
                         self.assertEqual(r['resourceNames'], ['lightspeed-hub-agent'])

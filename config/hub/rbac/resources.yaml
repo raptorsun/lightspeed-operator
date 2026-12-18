@@ -224,6 +224,8 @@ rules:
   - rolebindings
   verbs:
   - get
+  - list
+  - watch
   - update
   - delete
   resourceNames:

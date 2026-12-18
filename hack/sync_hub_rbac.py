@@ -48,7 +48,7 @@ LOCAL = [
     rule('', 'events', 'create patch'),
     rule('apps', 'deployments', 'get list watch create update delete'),
     rule(RBAC, 'roles rolebindings', 'create'),
-    rule(RBAC, 'roles rolebindings', 'get update delete', ADAPTER),
+    rule(RBAC, 'roles rolebindings', 'get list watch update delete', ADAPTER),
     rule('agentic.openshift.io', 'agenticruns', 'create list get'),
 ]
 LEASE = [rule('coordination.k8s.io', 'leases', 'create'),
