@@ -3,6 +3,7 @@
 # It should be run by config/default
 resources:
 - bases/ols.openshift.io_olsconfigs.yaml
+- ../hub/crd
 #+kubebuilder:scaffold:crdkustomizeresource
 
 patches:

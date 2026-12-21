@@ -88,7 +88,9 @@ import (
 
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
+	hubv1 "github.com/openshift/lightspeed-hub/api/v1alpha1"
 	"github.com/openshift/lightspeed-operator/internal/controller"
+	"github.com/openshift/lightspeed-operator/internal/controller/hubruntime"
 	"github.com/openshift/lightspeed-operator/internal/controller/utils"
 	utiltls "github.com/openshift/lightspeed-operator/internal/tls"
 	//+kubebuilder:scaffold:imports
@@ -122,6 +124,7 @@ func init() {
 	utilruntime.Must(configv1.AddToScheme(scheme))
 
 	utilruntime.Must(olsv1alpha1.AddToScheme(scheme))
+	utilruntime.Must(hubv1.AddToScheme(scheme))
 	//+kubebuilder:scaffold:scheme
 }
 
@@ -484,6 +487,10 @@ func main() {
 		WatcherConfig: watcherConfig,
 	}).SetupWithManager(mgr); err != nil {
 		setupLog.Error(err, "unable to create controller", "controller", "OLSConfig")
+		os.Exit(1)
+	}
+	if err := (&hubruntime.Reconciler{Client: mgr.GetClient(), Namespace: namespace, HubImage: imagesMap["hub-image"], AdapterImage: imagesMap["alerts-adapter-image"]}).SetupWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create hub runtime controller")
 		os.Exit(1)
 	}
 	//+kubebuilder:scaffold:builder
