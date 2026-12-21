@@ -9,6 +9,10 @@
 | `internal/controller/operator_assets.go` | `ReconcileServiceMonitorForOperator()`, `ReconcileNetworkPolicyForOperator()` | Operator-level resources |
 | `internal/controller/reconciler/interface.go` | `Reconciler` interface | Dependency injection for component packages |
 
+## Hub runtime (independent of OLSConfig)
+
+`internal/controller/hubruntime` watches `HubConfig/cluster`, the completed ClusterVersion, and the named runtime Deployment and ConfigMap. It persists `ols.openshift.io/hub-controller-cleanup` before activation. Runtime objects carry the owning HubConfig UID rather than an owner reference that could trigger premature garbage collection. The hub reads `lightspeed-hub-proxy-ca` via the API; the service CA operator, not Classic, owns its data. Only a matching `status.shutdownCompletion` permits foreground deletion of the Deployment, then the ConfigMap, followed by finalizer removal. Classic writes only `ControllerAvailable` using a resourceVersion-locked status patch. See `.ai/spec/what/resource-lifecycle.md` for hub and OLM responsibilities.
+
 ## Data Flow
 
 Main reconciliation loop:

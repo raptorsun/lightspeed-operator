@@ -107,6 +107,7 @@ make test-e2e   # E2E tests (requires cluster)
 ### Controllers
 - `internal/controller/olsconfig_controller.go` - Main reconciler with finalizer logic
 - `internal/controller/appserver/` - App server (also owns client CA Secrets `lightspeed-otel-client-ca` / `lightspeed-mcp-client-ca` / `lightspeed-rhokp-client-ca`; `RestartAppServer` calls `RefreshClientCASecrets` and touches the handoff ConfigMap)
+- `internal/controller/hubruntime/` - Dedicated `HubConfig/cluster` controller; owns the hub Deployment, proxy CA ConfigMap and `ControllerAvailable`. Never remove the runtime before the hub acknowledges this object's UID and deletion timestamp. OLM owns static hub permissions.
 - `internal/controller/postgres/` - PostgreSQL
 - `internal/controller/otelcollector/` - OTEL Collector (always deployed; Postgres audit log storage, optional trace forwarding, HTTPS metrics `:8888` + ServiceMonitor)
 - `internal/controller/agenticintegration/` - Classic→agentic handoff ConfigMap (`lightspeed-agentic-configuration`) only; end of Phase 2
